@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Serpzilla Universal Search</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Serpzilla API utility</p>
+          <h1>Universal Site Search</h1>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <form class="search-form" method="post" action="/search">
+          <div class="form-grid">
+            <label>
+              <span>Serpzilla login</span>
+              <input name="login" type="email" autocomplete="username" required value="{{ form.login if form else '' }}" placeholder="name@example.com">
+            </label>
+
+            <label>
+              <span>API token</span>
+              <input name="api_token" type="password" autocomplete="current-password" required value="{{ form.api_token if form else '' }}" placeholder="Paste API token">
+            </label>
+
+            <label>
+              <span>Project ID</span>
+              <input name="project_id" type="number" min="1" required value="{{ form.project_id if form else '' }}" placeholder="123456">
+            </label>
+
+            <label>
+              <span>URL ID</span>
+              <input name="url_id" type="number" min="1" required value="{{ form.url_id if form else '' }}" placeholder="123456">
+            </label>
+          </div>
+
+          <div class="search-row">
+            <label>
+              <span>Site URL or domain</span>
+              <input name="site_url" type="text" required value="{{ form.site_url if form else '' }}" placeholder="https://example.com/">
+            </label>
+            <button type="submit">Search all link types</button>
+          </div>
+        </form>
+
+        {% if error %}
+          <div class="alert alert-error" role="alert">{{ error }}</div>
+        {% endif %}
+
+        {% if bundle %}
+          <section class="results" aria-labelledby="results-title">
+            <div class="results-header">
+              <div>
+                <p class="eyebrow">Exact domain match</p>
+                <h2 id="results-title">{{ bundle.target_domain }}</h2>
+              </div>
+              <div class="summary">
+                {% set found_count = bundle.results | selectattr("found") | list | length %}
+                <strong>{{ found_count }}</strong>
+                <span>of {{ bundle.results | length }} link types found</span>
+              </div>
+            </div>
+
+            {% if bundle.errors %}
+              <div class="alert alert-warning">
+                Some searches returned API errors. Check the messages in the table below.
+              </div>
+            {% endif %}
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Family</th>
+                    <th scope="col">Link type</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Price</th>
+                    <th scope="col">Matched URL</th>
+                    <th scope="col">Metrics</th>
+                    <th scope="col">IDs</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for result in bundle.results %}
+                    <tr class="{{ 'is-found' if result.found else 'is-empty' }}">
+                      <td>{{ result.link_type.family }}</td>
+                      <td>{{ result.link_type.label }}</td>
+                      <td>
+                        {% if result.found %}
+                          <span class="badge badge-found">Found</span>
+                        {% elif result.message.startswith("Error:") %}
+                          <span class="badge badge-error">Error</span>
+                        {% else %}
+                          <span class="badge badge-empty">Not found</span>
+                        {% endif %}
+                        {% if result.message and result.message != "Found" %}
+                          <p class="cell-note">{{ result.message }}</p>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if result.price is not none %}
+                          ${{ "%.2f"|format(result.price) }}
+                          {% if result.price_label %}<span class="muted">{{ result.price_label }}</span>{% endif %}
+                        {% else %}
+                          <span class="muted">n/a</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if result.url %}
+                          <span class="url-text">{{ result.url }}</span>
+                        {% else %}
+                          <span class="muted">No exact match</span>
+                        {% endif %}
+                        {% if result.raw_count %}
+                          <p class="cell-note">{{ result.raw_count }} raw result{{ '' if result.raw_count == 1 else 's' }}</p>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if result.metrics %}
+                          <dl class="metric-list">
+                            {% for label, value in result.metrics.items() %}
+                              <div>
+                                <dt>{{ label }}</dt>
+                                <dd>{{ value }}</dd>
+                              </div>
+                            {% endfor %}
+                          </dl>
+                        {% else %}
+                          <span class="muted">n/a</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if result.ids %}
+                          <dl class="metric-list id-list">
+                            {% for label, value in result.ids.items() if value is not none %}
+                              <div>
+                                <dt>{{ label }}</dt>
+                                <dd>{{ value }}</dd>
+                              </div>
+                            {% endfor %}
+                          </dl>
+                        {% else %}
+                          <span class="muted">n/a</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>
+
