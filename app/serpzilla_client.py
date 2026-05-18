@@ -50,14 +50,16 @@ class SerpzillaClient:
             },
             headers={"Content-Type": "application/json", "Accept": "application/json"},
         )
-        self._raise_for_status(login_response, "Login failed")
+        if login_response.status_code >= 400:
+            raise SerpzillaApiError(f"Login failed: HTTP {login_response.status_code}.")
 
         auth_ticket = self._client.cookies.get("AUTH_TICKET")
         if not auth_ticket:
             raise SerpzillaApiError("Login succeeded, but AUTH_TICKET cookie was not returned.")
 
         auth_response = await self._client.get("/auth", headers={"Accept": "application/json"})
-        self._raise_for_status(auth_response, "JWT authentication failed")
+        if auth_response.status_code >= 400:
+            raise SerpzillaApiError(f"JWT authentication failed: HTTP {auth_response.status_code}.")
 
         jwt = self._extract_token(auth_response)
         if not jwt:
@@ -183,4 +185,3 @@ class SerpzillaClient:
         if len(detail) > 500:
             detail = f"{detail[:500]}..."
         raise SerpzillaApiError(f"{message}: HTTP {response.status_code}. {detail}")
-

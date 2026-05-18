@@ -30,7 +30,9 @@ For each link type, the app shows whether the site was found, the available pric
 - It does not buy links.
 - It does not create placements.
 - It does not modify your Serpzilla account.
-- Serpzilla login and API token are used only while you run the search. They are not saved by the app.
+- Serpzilla login and API token are used only while you run the search.
+- The API token is not saved by the app and is not rendered back into the page after search.
+- Docker exposes the app on local host only: `127.0.0.1:8000`.
 
 ## What You Need Before Starting
 
@@ -173,14 +175,14 @@ Open `docker-compose.yml` and change:
 
 ```yaml
 ports:
-  - "8000:8000"
+  - "127.0.0.1:8000:8000"
 ```
 
 to:
 
 ```yaml
 ports:
-  - "8010:8000"
+  - "127.0.0.1:8010:8000"
 ```
 
 Then run:

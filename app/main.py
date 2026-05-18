@@ -43,7 +43,7 @@ async def search(
             "bundle": bundle,
             "form": {
                 "login": login,
-                "api_token": api_token,
+                "api_token": "",
                 "project_id": project_id,
                 "url_id": url_id,
                 "site_url": site_url,
@@ -55,7 +55,7 @@ async def search(
             "error": str(exc),
             "form": {
                 "login": login,
-                "api_token": api_token,
+                "api_token": "",
                 "project_id": project_id,
                 "url_id": url_id,
                 "site_url": site_url,
