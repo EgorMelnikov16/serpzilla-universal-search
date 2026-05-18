@@ -31,7 +31,9 @@ For each link type, the app shows whether the site was found, the available pric
 - It does not create placements.
 - It does not modify your Serpzilla account.
 - Serpzilla login and API token are used only while you run the search.
-- The API token is not saved by the app and is not rendered back into the page after search.
+- For repeated use, credentials can be stored in a local `.env` file.
+- The `.env` file is ignored by git and must not be committed or shared publicly.
+- The API token is not rendered back into the page after search.
 - Docker exposes the app on local host only: `127.0.0.1:8000`.
 
 ## What You Need Before Starting
@@ -103,6 +105,33 @@ cd /path/to/serpzilla-universal-search
 
 ### Step 4. Start the App
 
+Before starting the app, create your local credentials file.
+
+In the project folder, find this file:
+
+```text
+.env.example
+```
+
+Make a copy of it and rename the copy to:
+
+```text
+.env
+```
+
+Open `.env` in any text editor and fill in your Serpzilla details:
+
+```env
+SERPZILLA_LOGIN=name@example.com
+SERPZILLA_API_TOKEN=your-api-token-here
+SERPZILLA_PROJECT_ID=123456
+SERPZILLA_URL_ID=123456
+```
+
+Save the file.
+
+The `.env` file stays only on your computer. Do not upload it to GitHub and do not send it to anyone.
+
 In the terminal, run:
 
 ```bash
@@ -127,11 +156,9 @@ You will see the Serpzilla Universal Search screen.
 
 Fill in:
 
-- Serpzilla login
-- API token
-- Project ID
-- URL ID
 - Site URL or domain
+
+If you created the `.env` file, Serpzilla login, Project ID, and URL ID will already be filled in. The API token field can stay empty; the app will use the token from `.env`.
 
 Then click:
 
@@ -205,6 +232,7 @@ Check that:
 - Your API token is correct.
 - Your Serpzilla account has API access.
 - The Project ID and URL ID belong to the same account.
+- If you use `.env`, save the file and restart Docker after changing it.
 
 ### Search returns no result
 

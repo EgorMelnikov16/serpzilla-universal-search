@@ -25,7 +25,14 @@
 
             <label>
               <span>API token</span>
-              <input name="api_token" type="password" autocomplete="off" required value="" placeholder="Paste API token">
+              <input
+                name="api_token"
+                type="password"
+                autocomplete="off"
+                value=""
+                placeholder="{{ 'Loaded from .env' if defaults and defaults.api_token_configured else 'Paste API token' }}"
+                {% if not defaults or not defaults.api_token_configured %}required{% endif %}
+              >
             </label>
 
             <label>
@@ -38,6 +45,10 @@
               <input name="url_id" type="number" min="1" required value="{{ form.url_id if form else '' }}" placeholder="123456">
             </label>
           </div>
+
+          {% if defaults and defaults.api_token_configured %}
+            <p class="form-note">API credentials are loaded from the local <code>.env</code> file. Leave the token field empty to use the saved local value.</p>
+          {% endif %}
 
           <div class="search-row">
             <label>

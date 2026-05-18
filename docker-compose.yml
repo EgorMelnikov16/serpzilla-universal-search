@@ -1,6 +1,11 @@
 services:
   serpzilla-universal-search:
     build: .
+    environment:
+      SERPZILLA_LOGIN: ${SERPZILLA_LOGIN:-}
+      SERPZILLA_API_TOKEN: ${SERPZILLA_API_TOKEN:-}
+      SERPZILLA_PROJECT_ID: ${SERPZILLA_PROJECT_ID:-}
+      SERPZILLA_URL_ID: ${SERPZILLA_URL_ID:-}
     ports:
       - "127.0.0.1:8000:8000"
     restart: unless-stopped

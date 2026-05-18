@@ -110,6 +110,17 @@ label span {
   font-weight: 700;
 }
 
+.form-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.form-note code {
+  color: var(--text);
+  font-weight: 800;
+}
+
 input {
   width: 100%;
   min-height: 44px;
@@ -309,4 +320,3 @@ tbody tr:last-child td {
     width: 100%;
   }
 }
-
